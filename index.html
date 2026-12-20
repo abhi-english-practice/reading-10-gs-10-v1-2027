@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#292927">
+<title>ABHI · UYEN | Reading Practice</title>
+<style>
+:root{
+  --ink:#171714;--dark:#292927;--paper:#f5eedf;--paper2:#fffaf0;
+  --line:#e8deca;--teal:#00a38f;--lime:#dfff9d;--lime2:#bce8a8;
+  --yellow:#ffdf79;--red:#b52d1d;--muted:#716c61;--rust:#a65037;
+  --pink:#ffe0dc;--shadow:0 10px 28px rgba(55,43,20,.08)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--dark);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+button,input,select{font:inherit}
+.brand{max-width:1580px;margin:0 auto;padding:14px 20px 8px;color:#fff7e9;font-weight:800;font-size:21px;letter-spacing:1.4px}
+.brand span{color:#b8e986}
+.shell{max-width:1580px;margin:8px auto 24px;padding:14px;background:var(--paper);border-radius:22px;display:grid;grid-template-columns:244px minmax(0,1fr);gap:14px;min-height:calc(100vh - 90px);box-shadow:0 18px 50px rgba(0,0,0,.16)}
+.sidebar{min-width:0}
+.unit-card{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:9px;margin-bottom:10px}
+.unit-head{display:flex;gap:10px;align-items:center;padding:2px 2px 9px}
+.unit-head img{width:54px;height:52px;object-fit:cover;border-radius:10px;flex:0 0 54px}
+.unit-head strong{display:block;font-size:16px;line-height:1.12}
+.unit-head small{display:block;font-size:10px;line-height:1.25;letter-spacing:.35px;margin-top:4px;color:#514a3f}
+.reading-link{display:flex;align-items:center;gap:9px;width:100%;border:1px solid #eee4d1;background:#fffaf0;border-radius:12px;padding:8px;margin:5px 0;text-align:left;color:var(--ink);font-size:13px;line-height:1.28;cursor:pointer;min-height:48px;transition:background .15s,border-color .15s}
+.reading-link:hover{border-color:#d6c8a9}
+.reading-link.active{background:var(--lime);border-color:#d3efa0;font-weight:700}
+.number{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f2e5cb;font-weight:800;font-size:15px}
+.reading-link.active .number{background:#b6e46e}
+.main{min-width:0;border-radius:17px;overflow:hidden;background:var(--paper2);border:1px solid #e9dfcc;display:flex;flex-direction:column}
+.tabs{background:var(--dark);display:flex;align-items:center;gap:7px;padding:10px 12px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid #6e6d68;color:#fff;border-radius:11px;padding:9px 13px;font-weight:700;font-size:13px;cursor:pointer}
+.tab.active{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.content{padding:20px clamp(18px,2.2vw,30px) 20px;flex:1}
+.unit-label{font-size:12px;font-weight:800;color:var(--red);letter-spacing:.35px;text-transform:uppercase;margin:0 0 9px}
+.reading-title{font:700 clamp(30px,2.9vw,43px)/1.08 Georgia,'Times New Roman',serif;margin:0 0 17px;letter-spacing:-.8px}
+.audio-bar{display:flex;align-items:center;gap:10px;background:#f6ecd7;border-radius:19px;padding:10px 13px;margin-bottom:13px;min-height:66px}
+.play{width:92px;min-width:76px;height:48px;border:0;border-radius:40px;background:var(--teal);color:white;font-size:19px;cursor:pointer;font-weight:800}
+.play:hover{background:#04b9a7}
+.stop{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid #e5d9c2;background:white;color:#716c61;font-size:15px;cursor:pointer}
+.seek{flex:1;min-width:50px;accent-color:var(--teal);cursor:pointer}
+.time{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
+.speed{border:0;background:transparent;font-size:13px;padding:5px;color:var(--ink);cursor:pointer}
+#audio{display:none}
+.toggles{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+.toggle{border:1px solid #ded5c3;background:#fffdf7;color:#615c52;padding:8px 11px;border-radius:11px;font-weight:700;font-size:12px;cursor:pointer}
+.toggle.on{background:#eaf7d3;border-color:#d6ecb6;color:#303b1f}
+.reading-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(300px,.96fr);gap:20px;align-items:start}
+.passage{font:23px/1.66 Georgia,'Times New Roman',serif;letter-spacing:-.15px}
+.passage p{margin:0 0 12px;padding:1px 0;border-radius:7px;transition:background .2s}
+.passage p.active-para{background:#fff3c8;box-shadow:0 0 0 4px #fff3c8}
+.colloc{font:inherit;font-weight:700;border:0;border-radius:5px;padding:0 3px;color:inherit;cursor:pointer;line-height:1.4;background:var(--yellow)}
+.colloc.green{background:#bcebc4}
+.colloc:hover{filter:brightness(.97);outline:2px solid rgba(0,130,105,.18)}
+.hide-highlights .colloc{background:transparent!important;padding:0;border-radius:0;text-decoration:underline;text-decoration-color:#d7bd67;text-decoration-thickness:2px;text-underline-offset:3px}
+.translation{font:15px/1.55 Arial,sans-serif;color:var(--rust);background:#fff4e7;border-left:3px solid #e8bca3;padding:9px 12px;margin:-4px 0 12px;border-radius:0 9px 9px 0}
+.translation.hidden{display:none}
+.photo-wrap{position:sticky;top:12px}
+.article-photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:17px;display:block;box-shadow:var(--shadow);background:#e9dfcc}
+.reading-flow{
+  display:block;max-width:none;
+  text-align:justify;
+  text-justify:inter-word;
+  hyphens:auto;
+  text-align-last:left
+}
+.article-figure{
+  float:right;width:45%;max-width:560px;margin:4px 0 14px 24px;
+  border-radius:16px;overflow:hidden;background:#e9dfcc;
+  box-shadow:var(--shadow)
+}
+.article-figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.reading-note{
+  float:right;clear:right;width:45%;max-width:560px;
+  margin:0 0 17px 24px;padding:12px 15px 13px;
+  background:#f2ead9;border-left:3px solid var(--red);
+  border-radius:0 11px 11px 0
+}
+.reading-note-label{
+  display:block;color:var(--red);font:800 10px/1.2 Arial,sans-serif;
+  letter-spacing:1px;margin-bottom:5px
+}
+.reading-note p{font:14px/1.48 Arial,sans-serif;color:#4f493f;margin:0}
+.reading-flow:after{content:"";display:table;clear:both}
+.reading-flow>p{
+  margin:0 0 11px;
+  text-align:justify;
+  text-justify:inter-word;
+  text-align-last:left;
+  hyphens:auto
+}
+.reading-flow>p:not(:first-of-type){text-indent:1.1em}
+.reading-flow .translation{
+  text-align:justify;
+  text-justify:inter-word;
+  text-align-last:left
+}
+.reading-flow .translation{font-family:Arial,sans-serif}
+
+.collocation-bank{margin-top:14px;background:var(--pink);border-radius:16px;padding:13px 15px 14px}
+.bank-title{font:700 20px/1.2 Georgia,'Times New Roman',serif;color:#a83222;margin:0 0 10px}
+.bank-items{display:flex;flex-wrap:wrap;gap:7px}
+.bank-chip{border:0;border-radius:30px;background:#fffaf5;color:#292927;padding:6px 11px;font-size:13px;line-height:1.25;cursor:pointer}
+.bank-chip:hover{background:#fff1d3;outline:1px solid #e6cda7}
+.story-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.story-nav button{border:1px solid #ded5c3;background:#fffaf0;border-radius:11px;padding:9px 13px;color:#625b50;font-weight:700;font-size:12px;cursor:pointer}
+.story-nav button:disabled{opacity:.42;cursor:default}
+.story-count{font-size:12px;color:#8c8375;font-variant-numeric:tabular-nums}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.section-heading{font:700 27px/1.15 Georgia,serif;margin:1px 0 14px}
+.sentence-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sentence-card{border:1px solid var(--line);background:#fffdf8;border-radius:13px;padding:12px 13px}
+.sentence-top{display:flex;gap:9px;align-items:flex-start}
+.sentence-num{font-weight:800;color:#b5a88e;min-width:23px;font-size:12px;padding-top:2px}
+.sentence-en{font:17px/1.45 Georgia,serif;flex:1}
+.sentence-actions{margin:8px 0 0 32px}
+.small-btn{border:1px solid #e2d7c3;border-radius:9px;padding:6px 9px;background:#fff8e9;font-weight:700;font-size:11px;cursor:pointer;color:#514a3f}
+.sentence-vi{margin:8px 0 0 32px;color:var(--rust);font-size:13px;line-height:1.45;display:none}
+.sentence-vi.show{display:block}
+.speak-box,.drill-box,.review-box{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:17px;margin:10px 0}
+.prompt-label{color:var(--red);font-weight:800;text-transform:uppercase;font-size:10px;letter-spacing:.8px}
+.prompt-question{font:24px/1.35 Georgia,serif;margin:8px 0 12px}
+.model-answer{display:none;color:#5e574c;background:#f8f0df;border-radius:10px;padding:12px;line-height:1.55;font-size:14px;margin-top:10px}
+.model-answer.show{display:block}
+.record-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.record-btn{background:var(--teal);color:white;border:0;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer}
+.record-btn.recording{background:#b52d1d}
+.record-status{font-size:11px;color:var(--muted)}
+.drill-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.drill-item{padding:10px;border:1px solid #eee5d4;border-radius:12px;background:#fffdfa}
+.drill-q{font:15px/1.4 Georgia,serif;margin-bottom:7px}
+.drill-input{width:100%;padding:8px 10px;border:1px solid #d8cdb9;border-radius:9px;background:#fff;font-size:13px}
+.drill-feedback{font-size:11px;margin:6px 0 0;color:var(--muted);line-height:1.4}
+.drill-feedback.correct{color:#197b48;font-weight:700}
+.drill-feedback.wrong{color:#b52d1d;font-weight:700}
+.check-btn{background:var(--dark);color:white;border:0;border-radius:10px;padding:10px 15px;font-size:12px;font-weight:800;cursor:pointer;margin-top:12px}
+.score-line{font-weight:800;margin:9px 0 0;color:var(--teal);font-size:13px}
+
+.cloze-intro{font-size:14px;line-height:1.5;color:#655d50;margin:-4px 0 14px}
+.cloze-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.cloze-mode{border:1px solid #ded5c3;background:#fffdf7;color:#615c52;padding:9px 13px;border-radius:11px;font-weight:800;font-size:12px;cursor:pointer}
+.cloze-mode.active{background:var(--lime);border-color:#c9e99a;color:var(--ink)}
+.cloze-hint{font-size:12px;color:var(--muted);margin-left:auto}
+.cloze-passage{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:clamp(15px,2vw,23px);font:20px/1.8 Georgia,'Times New Roman',serif}
+.cloze-passage p{margin:0 0 14px;text-align:justify}
+.cloze-passage p:last-child{margin-bottom:0}
+.cloze-typing-wrap{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;max-width:100%;margin:2px 3px 4px;line-height:1.15}.cloze-vi-hint{display:block;max-width:220px;padding:2px 5px;border-radius:5px;background:#fff1e9;color:#a65037;font:600 10px/1.2 Arial,sans-serif;text-align:center;white-space:normal}.cloze-input{display:inline-block;vertical-align:baseline;max-width:100%;min-width:105px;width:auto;border:0;border-bottom:2px solid #c8a64e;border-radius:4px 4px 0 0;background:#fff5d9;padding:2px 6px;font:700 16px/1.4 Arial,sans-serif;color:var(--ink);outline:none}
+.cloze-input:focus{border-bottom-color:var(--teal);background:#eef9e7}
+.cloze-slot{display:inline-block;vertical-align:baseline;min-width:112px;max-width:100%;border:1px dashed #c5a44f;border-radius:7px;background:#fff1c8;color:#8a6420;padding:1px 8px;font:700 14px/1.8 Arial,sans-serif;cursor:pointer}
+.cloze-slot.selected{outline:3px solid rgba(0,163,143,.22);border-color:var(--teal);background:#e6f8ed}
+.cloze-slot.filled{border-style:solid;background:#eaf7d3;color:#26331d}
+.cloze-slot.correct,.cloze-input.correct{border-color:#268653!important;background:#e5f6e9!important;color:#17623a}
+.cloze-slot.wrong,.cloze-input.wrong{border-color:#b52d1d!important;background:#ffe9e5!important;color:#9d271b}
+.cloze-correction{display:inline-block;font:700 11px/1.35 Arial,sans-serif;color:#a83222;background:#fff0ec;border-radius:5px;padding:2px 5px;margin:2px 3px}
+.cloze-bank{margin-top:14px;background:var(--pink);border-radius:16px;padding:14px 15px}
+.cloze-bank-title{font:700 19px/1.2 Georgia,'Times New Roman',serif;color:#a83222;margin:0 0 10px}
+.cloze-wordbank{display:flex;flex-wrap:wrap;gap:8px}
+.cloze-word{border:1px solid #f2e6dc;border-radius:30px;background:#fffaf5;color:#292927;padding:8px 12px;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s}
+.cloze-word:hover{background:#fff1d3;border-color:#e6cda7}
+.cloze-word.selected{background:#dff2c7;border-color:#9fc76b;box-shadow:0 0 0 2px rgba(159,199,107,.18)}.cloze-word.used,.cloze-word.used:hover{opacity:.38;text-decoration:line-through;background:#eee9df;border-color:#ddd5c8;color:#777064;cursor:not-allowed;filter:grayscale(.35);box-shadow:none}
+.cloze-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.cloze-actions .check-btn{margin-top:0}
+.cloze-reset{border:1px solid #ded5c3;border-radius:10px;padding:10px 15px;background:#fffaf0;color:#625b50;font-size:12px;font-weight:800;cursor:pointer}
+.cloze-score{font-size:13px;font-weight:800;color:var(--teal);margin-top:10px}
+.cloze-translation{font:14px/1.55 Arial,sans-serif;color:var(--rust);background:#fff4e7;border-left:3px solid #e8bca3;padding:8px 11px;margin:-3px 0 14px;border-radius:0 8px 8px 0}
+@media(max-width:760px){
+ .cloze-passage{font-size:18px;line-height:1.8;padding:13px}
+ .cloze-input{font-size:14px;min-width:90px}
+ .cloze-vi-hint{font-size:9px;max-width:170px}
+ .cloze-slot{min-width:95px;font-size:12px}
+ .cloze-hint{width:100%;margin-left:0}
+}
+
+.review-layout{max-width:620px;margin:8px auto}
+.flashcard{min-height:230px;border:1px solid #eadfca;border-radius:19px;background:linear-gradient(145deg,#fffdf8,#f7efd9);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;box-shadow:var(--shadow);cursor:pointer}
+.flashcard .term{font:700 31px/1.2 Georgia,serif;margin:11px 0}
+.flashcard .meaning{font-size:17px;color:#4f493f}
+.flashcard .example{font:17px/1.5 Georgia,serif;margin:13px 0 5px}
+.flash-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.flash-meta{text-align:center;color:var(--muted);font-size:11px;margin-bottom:8px}
+.known-btn{background:var(--teal);color:white;border:0;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer}
+.study-btn{background:var(--yellow);color:#2b281f;border:0;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(20,19,17,.42);display:grid;place-items:center;padding:18px;z-index:50}
+.modal[hidden]{display:none}
+.modal-card{width:min(460px,100%);background:#fffaf0;border-radius:22px;padding:22px 23px 0;box-shadow:0 20px 80px rgba(0,0,0,.25);position:relative;overflow:hidden}
+.modal-close{position:absolute;right:16px;top:12px;border:0;background:transparent;font-size:27px;cursor:pointer}
+.music-pill{width:70px;height:45px;border:1px solid #d9c8a7;border-radius:35px;display:grid;place-items:center;font-size:21px;margin-bottom:15px}
+.modal-term{font:700 34px/1.12 Georgia,serif;margin:0 0 12px}
+.modal-meaning{font-size:17px;margin:0 0 16px}
+.modal-example{font:16px/1.5 Georgia,serif;border-top:1px solid #e9dfcc;padding-top:13px}
+.modal-translation{font-size:14px;line-height:1.5;color:var(--rust);margin:9px 0 16px}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;margin:0 -23px}
+.modal-actions button{border:0;padding:14px 9px;font-size:14px;font-weight:800;cursor:pointer}
+.modal-actions .know{background:#04bca7}
+.modal-actions .study{background:#ffdc69}
+@media(max-width:1050px){
+ .shell{grid-template-columns:210px minmax(0,1fr);margin:8px 10px;padding:10px;gap:10px}
+ .reading-grid{grid-template-columns:minmax(0,1fr) minmax(250px,.9fr);gap:14px}
+ .passage{font-size:20px}
+ .reading-title{font-size:34px}
+}
+@media(max-width:760px){
+ .brand{padding:12px 14px 6px;font-size:18px}
+ .shell{display:block;border-radius:16px;margin:8px;padding:8px}
+ .sidebar{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+ .unit-card{min-width:225px;margin:0}
+ .unit-head img{width:48px;height:46px;flex-basis:48px}
+ .unit-head strong{font-size:15px}
+ .reading-link{font-size:12px;padding:7px}
+ .number{width:32px;height:32px;flex-basis:32px;font-size:13px}
+ .main{margin-top:8px}
+ .tabs{padding:8px;gap:5px}
+ .tab{padding:8px 10px;font-size:11px}
+ .content{padding:15px 14px}
+ .reading-title{font-size:30px;margin-bottom:13px}
+ .audio-bar{padding:9px;flex-wrap:wrap;min-height:0}
+ .play{height:43px;width:72px;min-width:72px;font-size:17px}
+ .stop{width:36px;height:36px;flex-basis:36px}
+ .seek{order:5;flex-basis:100%}
+ .time{font-size:11px}
+ .passage{font-size:19px;line-height:1.62}
+ .reading-grid{grid-template-columns:1fr}
+ .photo-wrap{position:static;max-width:100%}
+ .article-figure{float:none;width:100%;max-width:none;margin:0 0 10px}
+ .reading-note{float:none;clear:none;width:100%;max-width:none;margin:0 0 15px}
+ .article-figure img{aspect-ratio:16/9}
+ .collocation-bank{padding:11px}
+ .bank-title{font-size:18px}
+ .bank-chip{font-size:11px;padding:6px 9px}
+ .sentence-list,.drill-grid{grid-template-columns:1fr}
+ .section-heading{font-size:23px}
+ .prompt-question{font-size:21px}
+ .modal-term{font-size:29px}
+}
+</style>
+</head>
+<body>
+<div class="brand">ABHI <span>·</span> UYEN</div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Reading list"></aside>
+  <main class="main">
+    <nav class="tabs" aria-label="Learning modules">
+      <button class="tab active" data-tab="Home">⌂ Home</button>
+      <button class="tab" data-tab="Collocation Cloze">▤ Collocation Cloze</button>
+      <button class="tab" data-tab="Sentence">☷ Sentence</button>
+      <button class="tab" data-tab="Speak">✎ Speak</button>
+      <button class="tab" data-tab="Drilling">✎ Drilling</button>
+      <button class="tab" data-tab="Review Cards">▣ Review Cards</button>
+    </nav>
+    <div class="content">
+      <div class="unit-label" id="unitLabel"></div>
+      <h1 class="reading-title" id="readingTitle"></h1>
+      <div class="audio-bar">
+        <button class="play" id="playBtn" aria-label="Play audio">▶</button>
+        <button class="stop" id="stopBtn" aria-label="Stop audio">■</button>
+        <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Audio progress">
+        <span class="time" id="timeLabel">0:00 / 0:00</span>
+        <select class="speed" id="speed" aria-label="Playback speed">
+          <option value="1">1×</option><option value="0.8">0.8×</option><option value="0.9">0.9×</option>
+          <option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+        </select>
+      </div>
+      <div class="toggles">
+        <button class="toggle" id="readAlong">▶ Chạy chữ · OFF</button>
+        <button class="toggle on" id="highlightToggle">✓ Highlights</button>
+        <button class="toggle" id="viToggle">VI · OFF</button>
+      </div>
+
+      <section class="tab-panel active" id="panelHome">
+        <article class="passage reading-flow" id="articleBody"></article>
+        <section class="collocation-bank" aria-label="Key collocations">
+          <h2 class="bank-title">▣ Key collocations in this passage</h2>
+          <div class="bank-items" id="collocationBank"></div>
+        </section>
+        <div class="story-nav">
+          <button id="prevStory">← Previous story</button>
+          <span class="story-count" id="storyCount">01 / 10</span>
+          <button id="nextStory">Next story →</button>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panelCloze">
+        <h2 class="section-heading">Collocation Cloze</h2>
+        <p class="cloze-intro">Listen to the passage using the audio player above. Then complete every missing collocation in the original reading text. You can switch between Word bank and Typing at any time.</p>
+        <div id="clozeExercise"></div>
+      </section>
+      <section class="tab-panel" id="panelSentence">
+        <h2 class="section-heading">Sentence Practice</h2>
+        <div class="sentence-list" id="sentenceList"></div>
+      </section>
+      <section class="tab-panel" id="panelSpeak">
+        <h2 class="section-heading">Speaking Practice</h2>
+        <div id="speakContent"></div>
+      </section>
+      <section class="tab-panel" id="panelDrilling">
+        <h2 class="section-heading">Collocation Practice</h2>
+        <div id="drillContent"></div>
+      </section>
+      <section class="tab-panel" id="panelReviewCards">
+        <h2 class="section-heading">Review Cards</h2>
+        <div id="reviewContent"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+<div class="modal" id="collocationModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTerm">
+    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+    <div class="music-pill">♫</div>
+    <h2 class="modal-term" id="modalTerm"></h2>
+    <p class="modal-meaning" id="modalMeaning"></p>
+    <p class="modal-example" id="modalExample"></p>
+    <p class="modal-translation" id="modalTranslation"></p>
+    <div class="modal-actions">
+      <button class="know" id="modalKnow">✓ I know this</button>
+      <button class="study" id="modalStudy">Study again</button>
+    </div>
+  </div>
+</div>
+
+<script id="reading-data" type="application/json">[{"unit": "UNIT 01 · LIFE STORIES WE ADMIRE", "unitShort": "LIFE STORIES WE ADMIRE", "title": "Beyond the Headlines", "image": "https://images.pexels.com/photos/4032274/pexels-photo-4032274.jpeg?auto=compress&cs=tinysrgb&w=1400", "photo": "Edward Jenner · Pexels", "photoUrl": "https://www.pexels.com/photo/close-up-shot-of-a-scientist-using-a-microscope-4032274/", "audio": "Track_01_Beyond_the_Headlines.mp3", "prompt": "What makes someone a role model? Do you think achievements or personal qualities matter more?", "model": "I think a good role model needs more than professional success. Their achievements may be impressive, but qualities such as dedication, courage and generosity are equally important. People who make a valuable contribution to their communities can inspire others, even if they are not famous.", "paras": [{"en": "Behind every remarkable scientific achievement lies a story that rarely makes the headlines. Many of the world’s most influential leaders faced rejection and disappointment long before they became widely recognised. Their success was often the result of years of hard work, unwavering dedication, and a strong determination to succeed.", "vi": "Đằng sau mỗi thành tựu khoa học đáng chú ý là một câu chuyện hiếm khi xuất hiện trên các mặt báo. Nhiều nhà lãnh đạo có ảnh hưởng nhất thế giới từng đối mặt với sự từ chối và thất vọng từ rất lâu trước khi được công nhận rộng rãi. Thành công của họ thường là kết quả của nhiều năm làm việc chăm chỉ, sự tận tụy không lay chuyển và quyết tâm thành công mạnh mẽ."}, {"en": "An inspiring life story does not necessarily belong to someone famous. A doctor who works in a remote village or a firefighter who shows remarkable bravery may have an equally powerful impact on society. While some individuals pursue a successful career, others choose to make a valuable contribution to their communities without expecting financial rewards.", "vi": "Một câu chuyện cuộc đời truyền cảm hứng không nhất thiết phải thuộc về người nổi tiếng. Một bác sĩ làm việc tại vùng quê xa xôi hoặc một người lính cứu hỏa thể hiện lòng dũng cảm đáng khâm phục cũng có thể tạo ra ảnh hưởng mạnh mẽ đối với xã hội. Trong khi một số người theo đuổi sự nghiệp thành công, những người khác lựa chọn đóng góp có giá trị cho cộng đồng mà không mong đợi phần thưởng về tài chính."}, {"en": "History has shown that a groundbreaking invention or an innovative approach can transform millions of lives. However, true greatness is not simply measured by wealth or fame, but by the positive difference people make in the world.", "vi": "Lịch sử cho thấy một phát minh mang tính đột phá hay một cách tiếp cận sáng tạo có thể thay đổi cuộc sống của hàng triệu người. Tuy nhiên, sự vĩ đại thực sự không chỉ được đo bằng tiền bạc hay danh tiếng, mà bằng những thay đổi tích cực mà con người mang lại cho thế giới."}], "collocations": [["scientific achievement", "thành tựu khoa học", "Behind every remarkable scientific achievement lies a story.", "Đằng sau mỗi thành tựu khoa học đáng chú ý là một câu chuyện."], ["influential leaders", "những nhà lãnh đạo có ảnh hưởng", "Many influential leaders faced rejection before becoming recognised.", "Nhiều nhà lãnh đạo có ảnh hưởng từng đối mặt với sự từ chối trước khi được công nhận."], ["unwavering dedication", "sự tận tụy không lay chuyển", "Their success was the result of unwavering dedication.", "Thành công của họ là kết quả của sự tận tụy không lay chuyển."], ["strong determination to succeed", "quyết tâm thành công mạnh mẽ", "She has a strong determination to succeed.", "Cô ấy có quyết tâm thành công mạnh mẽ."], ["inspiring life story", "câu chuyện cuộc đời truyền cảm hứng", "An inspiring life story can motivate young people.", "Một câu chuyện cuộc đời truyền cảm hứng có thể tạo động lực cho người trẻ."], ["show remarkable bravery", "thể hiện lòng dũng cảm đáng khâm phục", "The firefighter can show remarkable bravery in difficult situations.", "Người lính cứu hỏa đã thể hiện lòng dũng cảm đáng khâm phục.", ["shows remarkable bravery"]], ["pursue a successful career", "theo đuổi sự nghiệp thành công", "Some people pursue a successful career in medicine.", "Một số người theo đuổi sự nghiệp thành công trong ngành y."], ["make a valuable contribution", "đóng góp có giá trị", "Volunteers make a valuable contribution to local communities.", "Các tình nguyện viên đóng góp có giá trị cho cộng đồng địa phương."], ["groundbreaking invention", "phát minh mang tính đột phá", "The groundbreaking invention transformed communication.", "Phát minh mang tính đột phá đã thay đổi hoạt động giao tiếp."], ["innovative approach", "cách tiếp cận sáng tạo", "The team introduced an innovative approach to the problem.", "Nhóm đã đưa ra một cách tiếp cận sáng tạo đối với vấn đề."]], "insight": "Progress is rarely immediate. Persistence, resilience and the ability to learn from setbacks often make the difference."}, {"unit": "UNIT 01 · LIFE STORIES WE ADMIRE", "unitShort": "LIFE STORIES WE ADMIRE", "title": "The Hidden Cost of Success", "image": "https://images.pexels.com/photos/14286079/pexels-photo-14286079.jpeg?auto=compress&cs=tinysrgb&w=1400", "photo": "Julia Barrantes · Pexels", "photoUrl": "https://www.pexels.com/photo/piano-in-hall-14286079/", "audio": "Track_02_The_Hidden_Cost_of_Success.mp3", "prompt": "Do you think talented people need to work hard to become successful? Why?", "model": "Talent can give someone a useful starting point, but it is rarely enough on its own. People need to practise consistently, learn from mistakes and cope with failure. In my view, long-term success depends on discipline and the ability to adapt when circumstances change.", "paras": [{"en": "People often assume that a talented individual can achieve success without much effort. In reality, outstanding performers usually spend years developing their skills before they gain international recognition.", "vi": "Mọi người thường cho rằng một cá nhân tài năng có thể đạt được thành công mà không cần quá nhiều nỗ lực. Trên thực tế, những người xuất sắc thường dành nhiều năm phát triển kỹ năng trước khi được quốc tế công nhận."}, {"en": "What distinguishes admirable people from others is not only their talent, but also their willingness to show generosity, make courageous decisions, and take responsibility when things go wrong. Their achievements may attract attention, but it is often their heroic actions during difficult times that leave a lasting impression.", "vi": "Điều khiến những người đáng ngưỡng mộ khác biệt không chỉ là tài năng mà còn là sự sẵn lòng thể hiện lòng hào phóng, đưa ra những quyết định dũng cảm và chịu trách nhiệm khi mọi việc không diễn ra như mong muốn. Thành tựu của họ có thể thu hút sự chú ý, nhưng chính những hành động anh hùng trong thời điểm khó khăn thường để lại ấn tượng lâu dài."}, {"en": "Many successful individuals work tirelessly to overcome personal challenges. They develop an ability to adapt and eventually become highly respected figures in their chosen fields.", "vi": "Nhiều người thành công làm việc không biết mệt mỏi để vượt qua những thử thách cá nhân. Họ phát triển khả năng thích nghi và cuối cùng trở thành những nhân vật được kính trọng trong lĩnh vực mình lựa chọn."}, {"en": "Interestingly, even negative childhood experiences can shape a person’s character and ambition. Learning to cope with failure is therefore an essential part of personal growth. Rather than viewing failure as the end of a journey, we should see it as an opportunity to begin again with greater knowledge and determination.", "vi": "Điều thú vị là ngay cả những trải nghiệm thời thơ ấu tiêu cực cũng có thể định hình tính cách và hoài bão của một người. Vì vậy, học cách đối mặt và vượt qua thất bại là một phần thiết yếu của quá trình trưởng thành. Thay vì xem thất bại là điểm kết thúc, chúng ta nên coi đó là cơ hội để bắt đầu lại với nhiều kiến thức và quyết tâm hơn."}], "collocations": [["talented individual", "cá nhân tài năng", "A talented individual still needs practice and discipline.", "Một cá nhân tài năng vẫn cần luyện tập và tính kỷ luật."], ["gain international recognition", "được quốc tế công nhận", "The scientist hopes to gain international recognition for her work.", "Nhà khoa học được quốc tế công nhận nhờ công trình của mình."], ["show generosity", "thể hiện lòng hào phóng", "Good leaders show generosity towards their teams.", "Những nhà lãnh đạo tốt thể hiện lòng hào phóng với đội ngũ của mình."], ["make courageous decisions", "đưa ra những quyết định dũng cảm", "Managers sometimes have to make courageous decisions.", "Các nhà quản lý đôi khi phải đưa ra những quyết định dũng cảm."], ["heroic actions", "những hành động anh hùng", "Their heroic actions saved several lives.", "Những hành động anh hùng của họ đã cứu sống nhiều người."], ["work tirelessly", "làm việc không biết mệt mỏi", "She continues to work tirelessly to achieve her goal.", "Cô ấy làm việc không biết mệt mỏi để đạt mục tiêu."], ["ability to adapt", "khả năng thích nghi", "The ability to adapt is essential in a changing world.", "Khả năng thích nghi là điều thiết yếu trong một thế giới luôn thay đổi."], ["highly respected figures", "những nhân vật được kính trọng", "They became highly respected figures in their profession.", "Họ trở thành những nhân vật được kính trọng trong nghề nghiệp."], ["childhood experiences", "những trải nghiệm thời thơ ấu", "Childhood experiences can influence adult behaviour.", "Những trải nghiệm thời thơ ấu có thể ảnh hưởng đến hành vi khi trưởng thành."], ["cope with failure", "đối mặt và vượt qua thất bại", "Learning to cope with failure takes time.", "Học cách đối mặt và vượt qua thất bại cần có thời gian."]], "insight": "Long-term achievement is built through deliberate practice, discipline and consistent effort rather than talent alone."}, {"unit": "UNIT 02 · A MULTICULTURAL WORLD", "unitShort": "A MULTICULTURAL WORLD", "title": "Living Together in a Diverse World", "image": "https://images.pexels.com/photos/15238593/pexels-photo-15238593.jpeg?auto=compress&cs=tinysrgb&w=1400", "photo": "Diego F. Parra · Pexels", "photoUrl": "https://www.pexels.com/photo/market-stall-with-traditional-items-and-food-15238593/", "audio": "Track_03_Living_Together_in_a_Diverse_World.mp3", "prompt": "What are the benefits of living in a multicultural society?", "model": "Living in a multicultural society gives people the chance to experience different traditions, food and ways of thinking. It can broaden our perspectives and improve communication skills. However, people need to respect cultural differences to avoid misunderstandings.", "paras": [{"en": "As societies become more connected, cultural diversity is increasingly regarded as a source of creativity rather than a barrier to cooperation. People from different backgrounds bring new perspectives, languages, and traditional customs into their communities.", "vi": "Khi các xã hội ngày càng kết nối, sự đa dạng văn hóa ngày càng được xem là nguồn sáng tạo thay vì rào cản đối với sự hợp tác. Những người có xuất thân khác nhau mang đến cho cộng đồng những góc nhìn, ngôn ngữ và phong tục truyền thống mới."}, {"en": "Schools and workplaces can play an important role in helping individuals develop cultural awareness. For example, an annual celebration of cultural diversity allows students to explore unfamiliar traditions while sharing their own.", "vi": "Trường học và nơi làm việc có thể đóng vai trò quan trọng trong việc giúp các cá nhân phát triển nhận thức văn hóa. Chẳng hạn, một lễ hội thường niên về sự đa dạng văn hóa cho phép học sinh khám phá những truyền thống xa lạ đồng thời chia sẻ văn hóa của mình."}, {"en": "Living in a multicultural society also helps explain the growing popularity of international cuisine, music, and fashion. However, cultural differences occasionally create tension.", "vi": "Sống trong một xã hội đa văn hóa cũng giúp lý giải sự phổ biến ngày càng tăng của ẩm thực, âm nhạc và thời trang quốc tế. Tuy nhiên, những khác biệt văn hóa đôi khi gây ra căng thẳng."}, {"en": "Without effective communication skills, people may unintentionally cause serious misunderstandings. Instead of judging unfamiliar behaviour, individuals should learn to be tolerant of differences and ask respectful questions.", "vi": "Nếu thiếu kỹ năng giao tiếp hiệu quả, con người có thể vô tình gây ra những hiểu lầm nghiêm trọng. Thay vì phán xét những hành vi xa lạ, mỗi người nên học cách khoan dung với sự khác biệt và đặt câu hỏi một cách lịch sự."}, {"en": "In the long term, successful social integration depends on mutual respect. Diversity becomes a genuine strength when everyone feels valued and has an equal opportunity to participate.", "vi": "Về lâu dài, sự hòa nhập xã hội thành công phụ thuộc vào sự tôn trọng lẫn nhau. Sự đa dạng trở thành sức mạnh thực sự khi mọi người đều cảm thấy mình được trân trọng và có cơ hội tham gia bình đẳng."}], "collocations": [["cultural diversity", "sự đa dạng văn hóa", "Cultural diversity can be a source of creativity.", "Sự đa dạng văn hóa có thể là nguồn sáng tạo."], ["traditional customs", "phong tục truyền thống", "Visitors should learn about local traditional customs.", "Du khách nên tìm hiểu các phong tục truyền thống địa phương."], ["develop cultural awareness", "phát triển nhận thức văn hóa", "Schools can help students develop cultural awareness.", "Trường học có thể giúp học sinh phát triển nhận thức văn hóa."], ["annual celebration", "lễ hội thường niên", "The town holds an annual celebration of local culture.", "Thị trấn tổ chức lễ hội thường niên về văn hóa địa phương."], ["multicultural society", "xã hội đa văn hóa", "A multicultural society brings different perspectives together.", "Một xã hội đa văn hóa kết nối những góc nhìn khác nhau."], ["growing popularity", "sự phổ biến ngày càng tăng", "The growing popularity of international food is easy to see.", "Sự phổ biến ngày càng tăng của món ăn quốc tế rất dễ nhận thấy."], ["effective communication skills", "kỹ năng giao tiếp hiệu quả", "Effective communication skills help prevent conflict.", "Kỹ năng giao tiếp hiệu quả giúp ngăn ngừa xung đột."], ["cause serious misunderstandings", "gây ra những hiểu lầm nghiêm trọng", "A careless comment can cause serious misunderstandings.", "Một nhận xét thiếu cân nhắc có thể gây ra những hiểu lầm nghiêm trọng."], ["be tolerant of differences", "khoan dung với sự khác biệt", "We should be tolerant of differences in beliefs.", "Chúng ta nên khoan dung với sự khác biệt trong niềm tin."], ["social integration", "sự hòa nhập xã hội", "Language learning can support social integration.", "Việc học ngôn ngữ có thể hỗ trợ sự hòa nhập xã hội."]], "insight": "Cultural diversity strengthens communities when people communicate openly and respect different perspectives."}, {"unit": "UNIT 02 · A MULTICULTURAL WORLD", "unitShort": "A MULTICULTURAL WORLD", "title": "Losing Our Identity in a Globalised World?", "image": "https://images.pexels.com/photos/28899238/pexels-photo-28899238.jpeg?auto=compress&cs=tinysrgb&w=1400", "photo": "Duy Nguyen · Pexels", "photoUrl": "https://www.pexels.com/photo/traditional-weaving-loom-in-kon-tum-vietnam-28899238/", "audio": "Track_04_Losing_Our_Identity_in_a_Globalised_World.mp3", "prompt": "How can young people protect their cultural identity while embracing global trends?", "model": "Young people can protect their cultural identity by learning their family history, speaking their native language and taking part in local festivals. At the same time, they can remain open to international ideas. Respecting other cultures does not mean giving up our own traditions.", "paras": [{"en": "The preservation of cultural heritage has become an important concern in an increasingly connected world. Global trends influence what young people wear, eat, and listen to, sometimes making their own traditions seem less attractive.", "vi": "Việc bảo tồn di sản văn hóa đã trở thành một mối quan tâm quan trọng trong thế giới ngày càng kết nối. Các xu hướng toàn cầu ảnh hưởng đến cách giới trẻ ăn mặc, ăn uống và nghe nhạc, đôi khi khiến những truyền thống của chính họ trở nên kém hấp dẫn hơn."}, {"en": "Nevertheless, exposure to unfamiliar cultural practices can also encourage meaningful cultural interaction. It allows people to appreciate cultural differences without necessarily abandoning their own beliefs.", "vi": "Tuy nhiên, việc tiếp xúc với những tập quán văn hóa xa lạ cũng có thể thúc đẩy sự giao lưu văn hóa có ý nghĩa. Điều đó cho phép mọi người trân trọng những khác biệt văn hóa mà không nhất thiết phải từ bỏ niềm tin của mình."}, {"en": "Although the rapid pace of globalisation creates opportunities for international cooperation, it also raises questions about the cultural uniqueness of smaller communities.", "vi": "Mặc dù tốc độ toàn cầu hóa nhanh chóng tạo ra cơ hội hợp tác quốc tế, nó cũng đặt ra những câu hỏi về nét độc đáo văn hóa của các cộng đồng nhỏ hơn."}, {"en": "Developing a greater acceptance of diversity does not mean that traditional identities must disappear. Traditional dishes can still be prepared using time-honoured methods, and local festivals can remain culturally significant, even when modern technology changes the way they are celebrated.", "vi": "Việc nâng cao sự chấp nhận tính đa dạng không có nghĩa là bản sắc truyền thống phải biến mất. Các món ăn truyền thống vẫn có thể được chế biến bằng những phương pháp lâu đời, và các lễ hội địa phương vẫn có ý nghĩa về mặt văn hóa, ngay cả khi công nghệ hiện đại thay đổi cách chúng được tổ chức."}, {"en": "Ultimately, encouraging a respectful attitude towards other cultures allows societies to embrace change while protecting the traditions that make them unique.", "vi": "Cuối cùng, việc khuyến khích thái độ tôn trọng các nền văn hóa khác cho phép các xã hội đón nhận sự thay đổi đồng thời bảo vệ những truyền thống tạo nên bản sắc riêng của họ."}], "collocations": [["preservation of cultural heritage", "việc bảo tồn di sản văn hóa", "The preservation of cultural heritage requires community support.", "Việc bảo tồn di sản văn hóa cần sự hỗ trợ của cộng đồng."], ["unfamiliar cultural practices", "những tập quán văn hóa xa lạ", "Travellers may encounter unfamiliar cultural practices.", "Du khách có thể bắt gặp những tập quán văn hóa xa lạ."], ["cultural interaction", "sự giao lưu văn hóa", "Festivals encourage cultural interaction.", "Các lễ hội khuyến khích sự giao lưu văn hóa."], ["appreciate cultural differences", "trân trọng những khác biệt văn hóa", "Children should learn to appreciate cultural differences.", "Trẻ em nên học cách trân trọng những khác biệt văn hóa."], ["rapid pace of globalisation", "tốc độ toàn cầu hóa nhanh chóng", "The rapid pace of globalisation affects local traditions.", "Tốc độ toàn cầu hóa nhanh chóng ảnh hưởng đến các truyền thống địa phương."], ["cultural uniqueness", "nét độc đáo văn hóa", "Local crafts reflect the cultural uniqueness of a region.", "Nghề thủ công địa phương phản ánh nét độc đáo văn hóa của một vùng."], ["acceptance of diversity", "sự chấp nhận tính đa dạng", "Acceptance of diversity helps communities live peacefully.", "Sự chấp nhận tính đa dạng giúp các cộng đồng chung sống hòa bình."], ["time-honoured methods", "những phương pháp lâu đời", "The food is prepared using time-honoured methods.", "Món ăn được chế biến bằng những phương pháp lâu đời."], ["culturally significant", "có ý nghĩa về mặt văn hóa", "The festival remains culturally significant to local people.", "Lễ hội vẫn có ý nghĩa về mặt văn hóa đối với người dân địa phương."], ["respectful attitude towards other cultures", "thái độ tôn trọng các nền văn hóa khác", "A respectful attitude towards other cultures is essential.", "Thái độ tôn trọng các nền văn hóa khác là điều thiết yếu."]], "insight": "Global connections can enrich everyday life, while preserving local heritage keeps communities connected to their identity."}, {"unit": "UNIT 03 · GREEN LIVING", "unitShort": "GREEN LIVING", "title": "Small Changes, Big Differences", "image": "https://images.pexels.com/photos/5719885/pexels-photo-5719885.jpeg?auto=compress&cs=tinysrgb&w=1400", "photo": "Polina Tankilevitch · Pexels", "photoUrl": "https://www.pexels.com/photo/close-up-shot-of-vegetables-in-a-reusable-bag-5719885/", "audio": "Track_05_Small_Changes_Big_Differences.mp3", "prompt": "Which everyday habits can make a household more environmentally friendly?", "model": "A household can reduce its environmental impact by carrying reusable bags, avoiding disposable plastic and sorting waste for recycling. People can also walk, cycle or use public transport instead of driving short distances. Small habits become more effective when everyone follows them consistently.", "paras": [{"en": "Living a greener lifestyle does not necessarily require dramatic sacrifices. In fact, simple everyday habits can help address some of the most serious environmental issues facing modern society.", "vi": "Sống xanh không nhất thiết đòi hỏi những sự hy sinh lớn lao. Trên thực tế, những thói quen đơn giản hằng ngày có thể giúp giải quyết một số vấn đề môi trường nghiêm trọng nhất mà xã hội hiện đại đang đối mặt."}, {"en": "Choosing reusable shopping bags and products with recyclable packaging can reduce the amount of waste sent to landfill. Avoiding disposable plastic products is another practical step towards protecting the environment.", "vi": "Lựa chọn túi mua sắm có thể tái sử dụng và các sản phẩm có bao bì có thể tái chế giúp giảm lượng rác thải đưa đến bãi chôn lấp. Tránh sử dụng sản phẩm nhựa dùng một lần là một bước thiết thực khác để bảo vệ môi trường."}, {"en": "Transport choices also matter. In crowded cities, relying on private cars contributes to air pollution and increases fuel consumption. Walking, cycling, and using public transport are more sustainable forms of transport.", "vi": "Việc lựa chọn phương tiện di chuyển cũng rất quan trọng. Tại những thành phố đông đúc, phụ thuộc vào ô tô cá nhân góp phần gây ra ô nhiễm không khí và làm tăng mức tiêu thụ nhiên liệu. Đi bộ, đạp xe và sử dụng phương tiện công cộng là những hình thức giao thông bền vững hơn."}, {"en": "Beyond individual habits, supporting wildlife conservation can help protect natural ecosystems. Consumers should also recognise that wasteful habits, such as leaving electrical appliances running unnecessarily, can have harmful effects on the environment.", "vi": "Ngoài những thói quen cá nhân, việc hỗ trợ bảo tồn động vật hoang dã có thể giúp bảo vệ các hệ sinh thái tự nhiên. Người tiêu dùng cũng nên nhận thức rằng những thói quen lãng phí, chẳng hạn như để các thiết bị điện hoạt động không cần thiết, có thể gây ra những tác động có hại đối với môi trường."}, {"en": "By reducing overall energy consumption, households can benefit both financially and environmentally. Although one person’s actions may seem insignificant, collective efforts can bring about meaningful long-term change.", "vi": "Bằng cách giảm mức tiêu thụ năng lượng nói chung, các hộ gia đình có thể hưởng lợi cả về tài chính lẫn môi trường. Mặc dù hành động của một người có vẻ không đáng kể, những nỗ lực tập thể có thể mang lại thay đổi lâu dài đầy ý nghĩa."}], "collocations": [["environmental issues", "các vấn đề môi trường", "Plastic pollution is one of the major environmental issues today.", "Ô nhiễm nhựa là một trong những vấn đề môi trường lớn hiện nay."], ["reusable shopping bags", "túi mua sắm có thể tái sử dụng", "Reusable shopping bags help reduce plastic waste.", "Túi mua sắm có thể tái sử dụng giúp giảm rác thải nhựa."], ["recyclable packaging", "bao bì có thể tái chế", "Choose products with recyclable packaging.", "Hãy chọn sản phẩm có bao bì có thể tái chế."], ["disposable plastic products", "sản phẩm nhựa dùng một lần", "Many shops are trying to reduce disposable plastic products.", "Nhiều cửa hàng đang cố gắng giảm sản phẩm nhựa dùng một lần."], ["air pollution", "ô nhiễm không khí", "Heavy traffic contributes to air pollution.", "Giao thông đông đúc góp phần gây ô nhiễm không khí."], ["sustainable forms of transport", "các hình thức giao thông bền vững", "Cycling is one of the most sustainable forms of transport.", "Đạp xe là một trong những hình thức giao thông bền vững nhất."], ["wildlife conservation", "bảo tồn động vật hoang dã", "Wildlife conservation protects endangered species.", "Bảo tồn động vật hoang dã bảo vệ các loài có nguy cơ tuyệt chủng."], ["wasteful habits", "những thói quen lãng phí", "Turning off lights can help us break wasteful habits.", "Tắt đèn có thể giúp chúng ta từ bỏ những thói quen lãng phí."], ["harmful effects on the environment", "những tác động có hại đối với môi trường", "Chemical waste can have harmful effects on the environment.", "Chất thải hóa học có thể gây ra những tác động có hại đối với môi trường."], ["energy consumption", "mức tiêu thụ năng lượng", "Insulation can reduce household energy consumption.", "Vật liệu cách nhiệt có thể giảm mức tiêu thụ năng lượng của hộ gia đình."]], "insight": "Sustainable living begins with practical daily choices that reduce waste and protect natural resources."}, {"unit": "UNIT 03 · GREEN LIVING", "unitShort": "GREEN LIVING", "title": "Rethinking the Way We Consume", "image": "https://images.pexels.com/photos/5503338/pexels-photo-5503338.jpeg?auto=compress&cs=tinysrgb&w=1400", "photo": "Eva Bronzini · Pexels", "photoUrl": "https://www.pexels.com/photo/vegetables-on-the-soil-5503338/", "audio": "Track_06_Rethinking_the_Way_We_Consume.mp3", "prompt": "Should governments or individuals take greater responsibility for reducing waste?", "model": "I believe both have important responsibilities. Governments can introduce regulations and improve recycling systems, while individuals can make more thoughtful choices. For example, people can avoid excessive packaging, compost food scraps and save electricity at home.", "paras": [{"en": "Modern convenience often comes at an environmental cost. Online shopping and takeaway services can generate enormous amounts of excessive packaging, much of which is discarded after a single use.", "vi": "Sự tiện lợi hiện đại thường đi kèm với cái giá về môi trường. Mua sắm trực tuyến và các dịch vụ đồ ăn mang đi có thể tạo ra lượng lớn bao bì dư thừa, trong đó phần lớn bị vứt bỏ chỉ sau một lần sử dụng."}, {"en": "One possible solution is to encourage businesses to use biodegradable materials and design products that last longer. Such measures could lead to a significant reduction in waste.", "vi": "Một giải pháp khả thi là khuyến khích doanh nghiệp sử dụng vật liệu có thể phân hủy sinh học và thiết kế những sản phẩm có tuổi thọ cao hơn. Các biện pháp như vậy có thể dẫn đến sự giảm đáng kể lượng rác thải."}, {"en": "However, introducing environmentally friendly products is only part of the solution. Governments and schools also need to raise public awareness of the consequences of overconsumption.", "vi": "Tuy nhiên, việc đưa ra những sản phẩm thân thiện với môi trường chỉ là một phần của giải pháp. Chính phủ và trường học cũng cần nâng cao nhận thức cộng đồng về hậu quả của việc tiêu dùng quá mức."}, {"en": "At home, people can use energy efficiently, choose renewable sources of energy where possible, and take small steps towards the protection of natural resources.", "vi": "Ở nhà, mọi người có thể sử dụng năng lượng hiệu quả, lựa chọn các nguồn năng lượng tái tạo khi có thể và thực hiện những bước nhỏ nhằm bảo vệ tài nguyên thiên nhiên."}, {"en": "Every consumer has a personal responsibility to make informed choices. Composting, for instance, makes use of the natural decomposition of organic waste, while switching off unused appliances can help save electricity.", "vi": "Mỗi người tiêu dùng đều có trách nhiệm cá nhân trong việc đưa ra những lựa chọn có hiểu biết. Chẳng hạn, việc ủ phân tận dụng quá trình phân hủy tự nhiên của rác thải hữu cơ, trong khi tắt các thiết bị không sử dụng có thể giúp tiết kiệm điện."}, {"en": "A greener future requires not only technological innovation, but also a fundamental change in our attitudes towards consumption.", "vi": "Một tương lai xanh hơn không chỉ đòi hỏi đổi mới công nghệ mà còn cần một sự thay đổi căn bản trong thái độ của chúng ta đối với việc tiêu dùng."}], "collocations": [["excessive packaging", "bao bì dư thừa", "Online orders often arrive with excessive packaging.", "Các đơn hàng trực tuyến thường được giao với bao bì dư thừa."], ["biodegradable materials", "vật liệu có thể phân hủy sinh học", "Biodegradable materials can reduce long-term waste.", "Vật liệu có thể phân hủy sinh học có thể giảm rác thải lâu dài."], ["significant reduction in waste", "sự giảm đáng kể lượng rác thải", "Reusable containers can lead to a significant reduction in waste.", "Hộp đựng có thể tái sử dụng có thể giúp giảm đáng kể lượng rác thải."], ["raise public awareness", "nâng cao nhận thức cộng đồng", "Schools can raise public awareness of climate change.", "Trường học có thể nâng cao nhận thức cộng đồng về biến đổi khí hậu."], ["use energy efficiently", "sử dụng năng lượng hiệu quả", "Modern appliances use energy efficiently.", "Các thiết bị hiện đại sử dụng năng lượng hiệu quả."], ["renewable sources of energy", "các nguồn năng lượng tái tạo", "Solar and wind power are renewable sources of energy.", "Năng lượng mặt trời và gió là các nguồn năng lượng tái tạo."], ["personal responsibility", "trách nhiệm cá nhân", "Protecting the environment is a personal responsibility.", "Bảo vệ môi trường là trách nhiệm cá nhân."], ["natural decomposition of organic waste", "quá trình phân hủy tự nhiên của rác hữu cơ", "Composting speeds up the natural decomposition of organic waste.", "Ủ phân thúc đẩy quá trình phân hủy tự nhiên của rác hữu cơ."], ["save electricity", "tiết kiệm điện", "Switching off unused devices helps save electricity.", "Tắt các thiết bị không sử dụng giúp tiết kiệm điện."], ["protection of natural resources", "việc bảo vệ tài nguyên thiên nhiên", "The protection of natural resources should be a priority.", "Việc bảo vệ tài nguyên thiên nhiên nên là một ưu tiên."]], "insight": "Responsible consumption asks both businesses and individuals to rethink packaging, energy use and unnecessary waste."}, {"unit": "UNIT 04 · URBANISATION", "unitShort": "URBANISATION", "title": "The Price of Urban Growth", "image": "https://images.pexels.com/photos/42106/pexels-photo-42106.jpeg?auto=compress&cs=tinysrgb&w=1400", "photo": "mali maeder · Pexels", "photoUrl": "https://www.pexels.com/photo/aerial-view-of-city-buildings-and-traffic-jam-42106/", "audio": "Track_07_The_Price_of_Urban_Growth.mp3", "prompt": "What are the main challenges faced by people living in rapidly growing cities?", "model": "People in rapidly growing cities often face traffic congestion, expensive housing and pressure on public services. Urban growth can create jobs, but local authorities need to improve transport and housing provision so that development benefits residents.", "paras": [{"en": "Rapid urbanisation has transformed the way millions of people live and work. The continuous expansion of cities has attracted workers who are looking for better education, higher incomes, and greater career prospects.", "vi": "Quá trình đô thị hóa nhanh chóng đã thay đổi cách hàng triệu người sinh sống và làm việc. Sự mở rộng không ngừng của các thành phố đã thu hút những người lao động đang tìm kiếm nền giáo dục tốt hơn, thu nhập cao hơn và triển vọng nghề nghiệp lớn hơn."}, {"en": "However, accommodating a growing urban population presents significant challenges. During rush hour, overcrowded public transport can make commuting stressful and time-consuming. Meanwhile, the shortage of affordable housing forces many families to settle far from their workplaces.", "vi": "Tuy nhiên, việc đáp ứng nhu cầu của dân số đô thị ngày càng tăng đặt ra những thách thức đáng kể. Trong giờ cao điểm, phương tiện giao thông công cộng quá đông đúc có thể khiến việc đi lại trở nên căng thẳng và tốn thời gian. Trong khi đó, tình trạng thiếu nhà ở có giá phải chăng buộc nhiều gia đình phải sinh sống xa nơi làm việc."}, {"en": "New residential areas are often built to meet the increasing demand for accommodation. At the same time, industrial development brings economic benefits by creating more employment opportunities.", "vi": "Những khu dân cư mới thường được xây dựng để đáp ứng nhu cầu chỗ ở ngày càng tăng. Đồng thời, sự phát triển công nghiệp mang lại lợi ích kinh tế bằng cách tạo thêm nhiều cơ hội việc làm."}, {"en": "Nevertheless, building factories and apartment blocks alone cannot guarantee a high quality of life. Urban residents also need access to essential services and convenient transport links.", "vi": "Tuy nhiên, chỉ xây dựng nhà máy và các tòa nhà chung cư không thể bảo đảm chất lượng cuộc sống cao. Cư dân đô thị cũng cần được tiếp cận các dịch vụ thiết yếu và những tuyến giao thông thuận tiện."}, {"en": "The improvement of public services should therefore be a priority for urban planners. A successful city is not simply one that grows rapidly, but one that improves the lives of its residents.", "vi": "Do đó, việc cải thiện các dịch vụ công nên là ưu tiên của các nhà quy hoạch đô thị. Một thành phố thành công không đơn thuần là nơi phát triển nhanh chóng, mà còn là nơi cải thiện cuộc sống của cư dân."}], "collocations": [["rapid urbanisation", "quá trình đô thị hóa nhanh chóng", "Rapid urbanisation puts pressure on city infrastructure.", "Đô thị hóa nhanh chóng tạo áp lực lên cơ sở hạ tầng thành phố."], ["continuous expansion of cities", "sự mở rộng không ngừng của các thành phố", "The continuous expansion of cities changes surrounding villages.", "Sự mở rộng không ngừng của các thành phố làm thay đổi những ngôi làng xung quanh."], ["growing urban population", "dân số đô thị ngày càng tăng", "A growing urban population requires more housing.", "Dân số đô thị ngày càng tăng đòi hỏi nhiều nhà ở hơn."], ["overcrowded public transport", "phương tiện giao thông công cộng quá đông đúc", "Overcrowded public transport makes commuting uncomfortable.", "Phương tiện giao thông công cộng quá đông đúc khiến việc đi lại không thoải mái."], ["affordable housing", "nhà ở có giá phải chăng", "Affordable housing is difficult to find in city centres.", "Nhà ở có giá phải chăng rất khó tìm ở trung tâm thành phố."], ["residential areas", "các khu dân cư", "New residential areas are being developed outside the city.", "Các khu dân cư mới đang được phát triển bên ngoài thành phố."], ["industrial development", "sự phát triển công nghiệp", "Industrial development can create jobs.", "Sự phát triển công nghiệp có thể tạo ra việc làm."], ["employment opportunities", "cơ hội việc làm", "The new factory will provide employment opportunities.", "Nhà máy mới sẽ cung cấp cơ hội việc làm."], ["convenient transport links", "các kết nối giao thông thuận tiện", "The suburb has convenient transport links to the centre.", "Khu ngoại ô có các kết nối giao thông thuận tiện đến trung tâm."], ["improvement of public services", "việc cải thiện các dịch vụ công", "The improvement of public services should benefit everyone.", "Việc cải thiện các dịch vụ công nên mang lại lợi ích cho tất cả mọi người."]], "insight": "Urban growth creates opportunities, but cities must also provide housing, reliable transport and essential services."}, {"unit": "UNIT 04 · URBANISATION", "unitShort": "URBANISATION", "title": "Building Cities for People", "image": "https://images.pexels.com/photos/3884485/pexels-photo-3884485.jpeg?auto=compress&cs=tinysrgb&w=1400", "photo": "Adrien Olichon · Pexels", "photoUrl": "https://www.pexels.com/photo/bicycle-lane-on-asphalt-road-of-residential-district-3884485/", "audio": "Track_08_Building_Cities_for_People.mp3", "prompt": "How can city planners make urban areas more liveable?", "model": "City planners should invest in reliable public transport, accessible public spaces and affordable housing. They should also improve connections between suburbs and workplaces. A liveable city needs more than tall buildings; it needs services and spaces that meet residents’ everyday needs.", "paras": [{"en": "In many densely populated cities, the demand for land has increased as a result of rural-to-urban migration. While urban growth can provide valuable economic opportunities, it can also create a severe housing shortage and put pressure on essential services.", "vi": "Tại nhiều thành phố có mật độ dân cư cao, nhu cầu về đất đai đã tăng lên do sự di cư từ nông thôn ra thành thị. Mặc dù sự phát triển đô thị có thể mang lại những cơ hội kinh tế có giá trị, nó cũng có thể gây ra tình trạng thiếu nhà ở nghiêm trọng và tạo áp lực lên các dịch vụ thiết yếu."}, {"en": "Rather than focusing exclusively on commercial growth, local authorities should invest in infrastructure development that benefits people from all backgrounds. Public spaces, for example, should be accessible to all residents, regardless of age or physical ability.", "vi": "Thay vì chỉ tập trung vào tăng trưởng thương mại, chính quyền địa phương nên đầu tư vào phát triển cơ sở hạ tầng mang lại lợi ích cho mọi tầng lớp. Chẳng hạn, không gian công cộng nên dễ tiếp cận đối với tất cả cư dân, bất kể độ tuổi hay khả năng thể chất."}, {"en": "The modernisation of public transport can also reduce dependence on private vehicles. This is particularly important in cities where daily travel is becoming increasingly expensive.", "vi": "Việc hiện đại hóa giao thông công cộng cũng có thể giảm sự phụ thuộc vào phương tiện cá nhân. Điều này đặc biệt quan trọng tại những thành phố mà chi phí đi lại hằng ngày đang trở nên ngày càng đắt đỏ."}, {"en": "Another priority is to tackle urban overcrowding by developing well-planned neighbourhoods outside city centres. Improving transport connectivity between suburban areas and workplaces could reduce commuting times and improve living standards.", "vi": "Một ưu tiên khác là giải quyết tình trạng quá tải đô thị bằng cách phát triển những khu dân cư được quy hoạch bài bản bên ngoài trung tâm thành phố. Việc cải thiện khả năng kết nối giao thông giữa các khu vực ngoại ô và nơi làm việc có thể giảm thời gian đi lại và nâng cao mức sống."}, {"en": "Ultimately, the goal of urban development should be to create inclusive, healthy, and liveable communities rather than simply constructing taller buildings.", "vi": "Cuối cùng, mục tiêu của phát triển đô thị là tạo ra những cộng đồng hòa nhập, lành mạnh và đáng sống, thay vì chỉ đơn thuần xây dựng những tòa nhà cao hơn."}], "collocations": [["densely populated cities", "những thành phố có mật độ dân cư cao", "Densely populated cities need efficient public transport.", "Những thành phố có mật độ dân cư cao cần giao thông công cộng hiệu quả."], ["rural-to-urban migration", "sự di cư từ nông thôn ra thành thị", "Rural-to-urban migration can change local economies.", "Sự di cư từ nông thôn ra thành thị có thể làm thay đổi kinh tế địa phương."], ["economic opportunities", "các cơ hội kinh tế", "Large cities often offer more economic opportunities.", "Các thành phố lớn thường mang lại nhiều cơ hội kinh tế hơn."], ["severe housing shortage", "tình trạng thiếu nhà ở nghiêm trọng", "The region is facing a severe housing shortage.", "Khu vực này đang đối mặt với tình trạng thiếu nhà ở nghiêm trọng."], ["infrastructure development", "phát triển cơ sở hạ tầng", "Infrastructure development supports long-term growth.", "Phát triển cơ sở hạ tầng hỗ trợ tăng trưởng dài hạn."], ["accessible to all residents", "dễ tiếp cận đối với tất cả cư dân", "Public parks should be accessible to all residents.", "Công viên công cộng nên dễ tiếp cận đối với tất cả cư dân."], ["modernisation of public transport", "hiện đại hóa giao thông công cộng", "The modernisation of public transport can reduce congestion.", "Hiện đại hóa giao thông công cộng có thể giảm ùn tắc."], ["increasingly expensive", "ngày càng đắt đỏ", "Daily commuting is becoming increasingly expensive.", "Việc đi lại hằng ngày đang trở nên ngày càng đắt đỏ."], ["tackle urban overcrowding", "giải quyết tình trạng quá đông đúc ở đô thị", "New housing projects may help tackle urban overcrowding.", "Các dự án nhà ở mới có thể giúp giải quyết tình trạng quá đông đúc ở đô thị."], ["transport connectivity", "khả năng kết nối giao thông", "Better transport connectivity benefits suburban residents.", "Khả năng kết nối giao thông tốt hơn mang lại lợi ích cho cư dân ngoại ô."]], "insight": "People-centred planning makes cities more inclusive, accessible and comfortable places to live."}, {"unit": "UNIT 05 · THE WORLD OF WORK", "unitShort": "THE WORLD OF WORK", "title": "Getting a Foot in the Door", "image": "https://images.pexels.com/photos/4101416/pexels-photo-4101416.jpeg?auto=compress&cs=tinysrgb&w=1400", "photo": "Markus Winkler · Pexels", "photoUrl": "https://www.pexels.com/photo/an-application-paper-on-a-clipboard-beside-pen-and-laptop-4101416/", "audio": "Track_09_Getting_a_Foot_in_the_Door.mp3", "prompt": "What qualities do employers look for in a recent graduate?", "model": "Employers often look for practical skills, reliability and a willingness to learn. A degree is useful, but candidates also need to communicate clearly, manage their time and work well with others. These qualities can help a new employee adapt to a professional environment.", "paras": [{"en": "Entering the labour market can be a challenging experience for young graduates. Although a professional qualification remains valuable, employers increasingly expect candidates to demonstrate practical skills and personal qualities.", "vi": "Bước vào thị trường lao động có thể là một trải nghiệm đầy thử thách đối với những người mới tốt nghiệp. Mặc dù bằng cấp chuyên môn vẫn có giá trị, các nhà tuyển dụng ngày càng kỳ vọng ứng viên thể hiện được kỹ năng thực tế và phẩm chất cá nhân."}, {"en": "A successful job applicant needs to show that they can adapt to changing circumstances. While an experienced employee may have an advantage, graduates can also impress recruiters by demonstrating that they are highly reliable and willing to learn.", "vi": "Một ứng viên xin việc thành công cần chứng minh rằng họ có thể thích nghi với những hoàn cảnh thay đổi. Trong khi một nhân viên có kinh nghiệm có thể có lợi thế, sinh viên mới tốt nghiệp cũng có thể gây ấn tượng với nhà tuyển dụng bằng cách thể hiện rằng họ rất đáng tin cậy và sẵn sàng học hỏi."}, {"en": "In many workplaces, employees are responsible for multiple tasks, which requires effective time management. Although a competitive salary is an important consideration, candidates should also pay attention to opportunities for professional development.", "vi": "Tại nhiều nơi làm việc, nhân viên chịu trách nhiệm thực hiện nhiều nhiệm vụ, điều này đòi hỏi kỹ năng quản lý thời gian hiệu quả. Mặc dù mức lương cạnh tranh là một yếu tố quan trọng cần cân nhắc, ứng viên cũng nên chú ý đến các cơ hội phát triển chuyên môn."}, {"en": "Those who behave professionally, demonstrate effective communication skills, and consistently perform well are more likely to earn a promotion.", "vi": "Những người cư xử chuyên nghiệp, thể hiện kỹ năng giao tiếp hiệu quả và duy trì hiệu suất làm việc tốt một cách nhất quán có nhiều khả năng được thăng chức hơn."}, {"en": "Furthermore, companies that offer flexible working hours may attract individuals who value work-life balance. Choosing the right workplace is therefore not simply about securing employment, but about building a sustainable and rewarding career.", "vi": "Hơn nữa, các công ty cung cấp giờ làm việc linh hoạt có thể thu hút những người coi trọng sự cân bằng giữa công việc và cuộc sống. Vì vậy, lựa chọn nơi làm việc phù hợp không chỉ đơn thuần là tìm được việc làm, mà còn là xây dựng một sự nghiệp bền vững và đáng giá."}], "collocations": [["professional qualification", "bằng cấp chuyên môn", "A professional qualification can improve your job prospects.", "Bằng cấp chuyên môn có thể cải thiện triển vọng việc làm của bạn."], ["successful job applicant", "ứng viên xin việc thành công", "A successful job applicant prepares carefully for the interview.", "Một ứng viên xin việc thành công chuẩn bị kỹ lưỡng cho buổi phỏng vấn."], ["experienced employee", "nhân viên có kinh nghiệm", "An experienced employee can support new colleagues.", "Một nhân viên có kinh nghiệm có thể hỗ trợ đồng nghiệp mới."], ["highly reliable", "rất đáng tin cậy", "Employers value workers who are highly reliable.", "Nhà tuyển dụng đánh giá cao những người lao động rất đáng tin cậy."], ["responsible for multiple tasks", "chịu trách nhiệm nhiều nhiệm vụ", "Team leaders are often responsible for multiple tasks.", "Trưởng nhóm thường chịu trách nhiệm nhiều nhiệm vụ."], ["competitive salary", "mức lương cạnh tranh", "The company offers a competitive salary and benefits.", "Công ty đưa ra mức lương cạnh tranh và các chế độ đãi ngộ."], ["behave professionally", "cư xử chuyên nghiệp", "Staff are expected to behave professionally.", "Nhân viên được kỳ vọng cư xử chuyên nghiệp."], ["effective communication skills", "kỹ năng giao tiếp hiệu quả", "Effective communication skills are essential in customer service.", "Kỹ năng giao tiếp hiệu quả là điều thiết yếu trong dịch vụ khách hàng."], ["earn a promotion", "được thăng chức nhờ năng lực", "She worked hard to earn a promotion.", "Cô ấy làm việc chăm chỉ để được thăng chức nhờ năng lực."], ["flexible working hours", "giờ làm việc linh hoạt", "Flexible working hours can improve work-life balance.", "Giờ làm việc linh hoạt có thể cải thiện sự cân bằng công việc-cuộc sống."]], "insight": "A strong start in employment combines practical skills, adaptability and professional behaviour."}, {"unit": "UNIT 05 · THE WORLD OF WORK", "unitShort": "THE WORLD OF WORK", "title": "Preparing for an Uncertain Future of Work", "image": "https://images.pexels.com/photos/6044816/pexels-photo-6044816.jpeg?auto=compress&cs=tinysrgb&w=1400", "photo": "Skylar Kang · Pexels", "photoUrl": "https://www.pexels.com/photo/modern-workplace-with-computer-on-table-6044816/", "audio": "Track_10_Preparing_for_an_Uncertain_Future_of_Work.mp3", "prompt": "How might technology change the skills people need in the future?", "model": "Technology may automate routine tasks, so workers will need to develop skills that are difficult to replace. These include critical thinking, communication and adaptability. Lifelong learning and staff training will become increasingly important as industries change.", "paras": [{"en": "Technological developments are reshaping the employment landscape. Although automation can help businesses become more productive, it may also change the skills that workers need to remain competitive.", "vi": "Những tiến bộ công nghệ đang định hình lại thị trường lao động. Mặc dù tự động hóa có thể giúp doanh nghiệp hoạt động với năng suất cao hơn, nó cũng có thể thay đổi những kỹ năng mà người lao động cần để duy trì khả năng cạnh tranh."}, {"en": "A forward-thinking employer should recognise the importance of investing in people rather than relying entirely on technology. For job seekers, completing an application form is only the beginning of a much longer process.", "vi": "Một người sử dụng lao động có tư duy tiến bộ nên nhận thức được tầm quan trọng của việc đầu tư vào con người thay vì hoàn toàn phụ thuộc vào công nghệ. Đối với người tìm việc, việc hoàn thành đơn ứng tuyển chỉ là bước khởi đầu của một quá trình dài hơn nhiều."}, {"en": "During a job interview, a well-prepared candidate should demonstrate adaptability, critical thinking, and a willingness to learn. Once hired, employees can benefit from ongoing staff training, particularly when their roles involve unfamiliar technology or a mentally demanding job.", "vi": "Trong một cuộc phỏng vấn xin việc, một ứng viên được chuẩn bị kỹ lưỡng nên thể hiện khả năng thích nghi, tư duy phản biện và tinh thần sẵn sàng học hỏi. Sau khi được tuyển dụng, nhân viên có thể hưởng lợi từ việc đào tạo nhân viên liên tục, đặc biệt khi công việc liên quan đến công nghệ xa lạ hoặc là một công việc đòi hỏi cao về mặt tinh thần."}, {"en": "Financial rewards remain important, but long-term job satisfaction also depends on meaningful work and a supportive environment. Encouraging close cooperation among team members and developing strong organisational skills can improve both performance and employee well-being.", "vi": "Phần thưởng tài chính vẫn quan trọng, nhưng sự hài lòng lâu dài với công việc cũng phụ thuộc vào công việc có ý nghĩa và môi trường hỗ trợ. Việc khuyến khích sự hợp tác chặt chẽ giữa các thành viên trong nhóm và phát triển kỹ năng tổ chức tốt có thể cải thiện cả hiệu suất làm việc lẫn sức khỏe tinh thần của nhân viên."}, {"en": "In a changing economy, some workers may experience a period of unemployment. Continuous learning can help them respond to uncertainty and prepare for new opportunities rather than simply fearing technological change.", "vi": "Trong một nền kinh tế đang thay đổi, một số người lao động có thể trải qua giai đoạn thất nghiệp. Việc học tập liên tục có thể giúp họ ứng phó với sự bất định và chuẩn bị cho những cơ hội mới thay vì chỉ lo sợ trước sự thay đổi của công nghệ."}], "collocations": [["become more productive", "trở nên năng suất hơn", "Automation can help small businesses become more productive.", "Tự động hóa có thể giúp các doanh nghiệp nhỏ trở nên năng suất hơn."], ["forward-thinking employer", "người sử dụng lao động có tư duy tiến bộ", "A forward-thinking employer invests in staff development.", "Một người sử dụng lao động có tư duy tiến bộ đầu tư vào sự phát triển của nhân viên."], ["completing an application form", "hoàn thành đơn ứng tuyển", "Completing an application form is the first step.", "Hoàn thành đơn ứng tuyển là bước đầu tiên."], ["well-prepared candidate", "ứng viên được chuẩn bị kỹ lưỡng", "A well-prepared candidate can answer questions confidently.", "Một ứng viên được chuẩn bị kỹ lưỡng có thể trả lời câu hỏi tự tin."], ["ongoing staff training", "đào tạo nhân viên liên tục", "Ongoing staff training helps employees keep their skills up to date.", "Đào tạo nhân viên liên tục giúp họ cập nhật kỹ năng."], ["mentally demanding job", "công việc đòi hỏi cao về mặt tinh thần", "Teaching can be a mentally demanding job.", "Giảng dạy có thể là một công việc đòi hỏi cao về mặt tinh thần."], ["long-term job satisfaction", "sự hài lòng lâu dài với công việc", "Supportive management can improve long-term job satisfaction.", "Quản lý có sự hỗ trợ có thể cải thiện sự hài lòng lâu dài với công việc."], ["close cooperation", "sự hợp tác chặt chẽ", "The project requires close cooperation between departments.", "Dự án đòi hỏi sự hợp tác chặt chẽ giữa các phòng ban."], ["strong organisational skills", "kỹ năng tổ chức tốt", "Strong organisational skills help people manage competing tasks.", "Kỹ năng tổ chức tốt giúp mọi người quản lý nhiều nhiệm vụ cùng lúc."], ["period of unemployment", "giai đoạn thất nghiệp", "A period of unemployment can be an opportunity to retrain.", "Một giai đoạn thất nghiệp có thể là cơ hội để học lại kỹ năng."]], "insight": "Lifelong learning helps workers respond to automation and prepare for an uncertain employment landscape."}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('reading-data').textContent);
+const $ = s => document.querySelector(s);
+let current = 0, activeTab = 'Home', viOn = false, highlightsOn = true, readAlong = false;
+let cardIndex = 0, cardFlipped = false, activeCollocation = null;
+let clozeMode = 'bank', clozeAnswers = {}, clozeChecked = false, clozeSelectedWord = '', clozeActiveGap = null, clozeGaps = [];
+const known = new Set();
+const audio = $('#audio');
+
+const unitGroups = [
+  {name:'UNIT 01',subtitle:'LIFE STORIES WE ADMIRE',start:0},
+  {name:'UNIT 02',subtitle:'A MULTICULTURAL WORLD',start:2},
+  {name:'UNIT 03',subtitle:'GREEN LIVING',start:4},
+  {name:'UNIT 04',subtitle:'URBANISATION',start:6},
+  {name:'UNIT 05',subtitle:'THE WORLD OF WORK',start:8}
+];
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[char]));
+}
+function escapeRegExp(value){
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+function markText(text){
+  const variants = [];
+  DATA[current].collocations.forEach(item => {
+    variants.push({display:item[0], canonical:item[0]});
+    (item[4] || []).forEach(variant => variants.push({display:variant, canonical:item[0]}));
+  });
+  variants.sort((a,b) => b.display.length - a.display.length);
+  const lookup = new Map(variants.map(item => [item.display.toLowerCase(), item.canonical]));
+  const pattern = variants.map(item => escapeRegExp(item.display)).join('|');
+  if(!pattern) return escapeHtml(text);
+  let count = 0;
+  return text.replace(new RegExp('\\b(?:' + pattern + ')\\b', 'gi'), match => {
+    const colour = count++ % 2 === 0 ? '' : ' green';
+    const canonical = lookup.get(match.toLowerCase()) || match;
+    return `<button class="colloc${colour}" data-term="${escapeHtml(canonical)}">${escapeHtml(match)}</button>`;
+  });
+}
+function renderSidebar(){
+  $('#sidebar').innerHTML = unitGroups.map(unit => {
+    const first = DATA[unit.start];
+    const links = DATA.slice(unit.start, unit.start + 2).map((reading, offset) => {
+      const index = unit.start + offset;
+      return `<button class="reading-link ${current === index ? 'active' : ''}" data-reading="${index}">
+        <span class="number">${String(index + 1).padStart(2,'0')}</span><span>${escapeHtml(reading.title)}</span>
+      </button>`;
+    }).join('');
+    return `<section class="unit-card">
+      <div class="unit-head"><img src="${first.image}" alt="" loading="lazy">
+        <div><strong>${unit.name}</strong><small>${escapeHtml(unit.subtitle)}</small></div>
+      </div>${links}
+    </section>`;
+  }).join('');
+}
+function renderArticleBody(){
+  const reading = DATA[current];
+  const figure = `<figure class="article-figure"><img src="${reading.image}" alt="${escapeHtml(reading.title)}" loading="lazy"></figure>`;
+  const note = `<aside class="reading-note"><span class="reading-note-label">READING INSIGHT</span><p>${escapeHtml(reading.insight)}</p></aside>`;
+  const paragraphs = reading.paras.map((paragraph, index) =>
+    `<p data-para="${index}">${markText(paragraph.en)}</p>${viOn ? `<div class="translation">${escapeHtml(paragraph.vi)}</div>` : ''}`
+  ).join('');
+  $('#articleBody').innerHTML = figure + note + paragraphs;
+  $('#articleBody').classList.toggle('hide-highlights', !highlightsOn);
+}
+function renderCollocationBank(){
+  const items = DATA[current].collocations;
+  $('#collocationBank').innerHTML = items.map((item, index) =>
+    `<button class="bank-chip" data-term="${escapeHtml(item[0])}">${escapeHtml(item[0])}</button>`
+  ).join('');
+}
+function renderReading(){
+  const reading = DATA[current];
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  $('#unitLabel').textContent = reading.unit;
+  $('#readingTitle').textContent = `${String(current + 1).padStart(2,'0')}. ${reading.title}`;
+  renderArticleBody();
+  renderCollocationBank();
+  audio.src = reading.audio;
+  audio.load();
+  $('#playBtn').textContent = '▶';
+  $('#seek').value = 0;
+  $('#timeLabel').textContent = '0:00 / 0:00';
+  $('#storyCount').textContent = `${String(current + 1).padStart(2,'0')} / ${String(DATA.length).padStart(2,'0')}`;
+  $('#prevStory').disabled = current === 0;
+  $('#nextStory').disabled = current === DATA.length - 1;
+  renderSentence();
+  renderSpeak();
+  renderDrill();
+  clozeMode = 'bank'; clozeAnswers = {}; clozeChecked = false; clozeSelectedWord = ''; clozeActiveGap = null;
+  renderCloze();
+  renderReview();
+}
+function splitSentences(text){
+  return text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map(item => item.trim()).filter(Boolean) || [text];
+}
+function renderSentence(){
+  const reading = DATA[current];
+  const rows = [];
+  reading.paras.forEach(paragraph => {
+    const english = splitSentences(paragraph.en);
+    const vietnamese = splitSentences(paragraph.vi);
+    english.forEach((sentence, index) => rows.push({
+      en:sentence, vi:vietnamese[index] || paragraph.vi
+    }));
+  });
+  $('#sentenceList').innerHTML = rows.map((sentence, index) => `
+    <div class="sentence-card">
+      <div class="sentence-top"><span class="sentence-num">${String(index + 1).padStart(2,'0')}</span>
+        <div class="sentence-en">${escapeHtml(sentence.en)}</div>
+      </div>
+      <div class="sentence-actions"><button class="small-btn" data-sentence-vi="${index}">Show Vietnamese</button></div>
+      <div class="sentence-vi" id="sentenceVi${index}">${escapeHtml(sentence.vi)}</div>
+    </div>`).join('');
+}
+function renderSpeak(){
+  const reading = DATA[current];
+  $('#speakContent').innerHTML = `
+    <div class="speak-box">
+      <div class="prompt-label">FCE speaking prompt</div>
+      <div class="prompt-question">${escapeHtml(reading.prompt)}</div>
+      <button class="small-btn" id="showModel">Show model answer</button>
+      <div class="model-answer" id="modelAnswer">${escapeHtml(reading.model)}</div>
+      <div class="record-row">
+        <button class="record-btn" id="recordBtn">● Start recording</button>
+        <span class="record-status" id="recordStatus">Record and listen back to your answer.</span>
+      </div>
+      <div id="recordPlayback"></div>
+    </div>`;
+}
+function renderDrill(){
+  const items = DATA[current].collocations;
+  $('#drillContent').innerHTML = `
+    <div class="drill-box">
+      <div class="drill-grid">${items.map((item, index) => {
+        const sentence = item[2].replace(new RegExp(item[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '__________');
+        return `<div class="drill-item">
+          <div class="drill-q"><b>${index + 1}.</b> ${escapeHtml(sentence)}</div>
+          <input class="drill-input" id="drill${index}" placeholder="Type the collocation" autocomplete="off">
+          <div class="drill-feedback" id="feedback${index}"></div>
+        </div>`;
+      }).join('')}</div>
+      <button class="check-btn" id="checkDrill">Check answers</button>
+      <div class="score-line" id="drillScore"></div>
+    </div>`;
+}
+
+function buildClozeGaps(){
+  const reading = DATA[current];
+  const variants = [];
+  reading.collocations.forEach(item => {
+    variants.push({phrase:item[0], canonical:item[0], meaning:item[1]});
+    (item[4] || []).forEach(variant => variants.push({phrase:variant, canonical:item[0], meaning:item[1]}));
+  });
+  variants.sort((a,b) => b.phrase.length - a.phrase.length);
+  const lookup = new Map(variants.map(item => [item.phrase.toLowerCase(), {canonical:item.canonical, meaning:item.meaning}]));
+  const pattern = variants.map(item => escapeRegExp(item.phrase)).join('|');
+  clozeGaps = [];
+  if(!pattern) return reading.paras.map(p => escapeHtml(p.en));
+  return reading.paras.map(paragraph => {
+    const htmlText = paragraph.en.replace(new RegExp('\\b(?:' + pattern + ')\\b', 'gi'), match => {
+      const index = clozeGaps.length;
+      const meta = lookup.get(match.toLowerCase()) || {canonical:match, meaning:''};
+      clozeGaps.push({answer:match, canonical:meta.canonical, meaning:meta.meaning});
+      if(clozeMode === 'typing'){
+        const value = clozeAnswers[index] || '';
+        const status = clozeChecked ? (normalise(value) === normalise(match) ? ' correct' : ' wrong') : '';
+        const correction = clozeChecked && status.includes('wrong') ? `<span class="cloze-correction">Answer: ${escapeHtml(match)}</span>` : '';
+        return `<span class="cloze-typing-wrap"><span class="cloze-vi-hint">${escapeHtml(meta.meaning)}</span><input class="cloze-input${status}" data-cloze-input="${index}" value="${escapeHtml(value)}" size="${Math.max(10,Math.min(30,match.length + 2))}" placeholder="________" autocomplete="off" aria-label="Collocation ${index + 1}: ${escapeHtml(meta.meaning)}"></span>${correction}`;
+      }
+      const value = clozeAnswers[index] || '';
+      const selected = clozeActiveGap === index ? ' selected' : '';
+      const filled = value ? ' filled' : '';
+      const status = clozeChecked ? (normalise(value) === normalise(match) ? ' correct' : ' wrong') : '';
+      const correction = clozeChecked && status.includes('wrong') ? `<span class="cloze-correction">Answer: ${escapeHtml(match)}</span>` : '';
+      return `<button type="button" class="cloze-slot${selected}${filled}${status}" data-cloze-gap="${index}" aria-label="Blank ${index + 1}">${value ? escapeHtml(value) : '__________'}</button>${correction}`;
+    });
+    return htmlText;
+  });
+}
+function renderCloze(){
+  const reading = DATA[current];
+  const paragraphs = buildClozeGaps();
+  const translations = reading.paras.map(p => p.vi);
+  const uniqueWords = [...new Map(clozeGaps.map(gap => [normalise(gap.answer),gap.answer])).values()];
+  const wordBank = clozeMode === 'bank' ? `
+    <div class="cloze-bank">
+      <h3 class="cloze-bank-title">▣ Word bank</h3>
+      <div class="cloze-wordbank">${uniqueWords.map(word => {
+        const key = normalise(word);
+        const required = clozeGaps.filter(gap => normalise(gap.answer) === key).length;
+        const assigned = Object.values(clozeAnswers).filter(value => normalise(value) === key).length;
+        const used = assigned >= required;
+        const selected = !used && clozeSelectedWord && normalise(clozeSelectedWord) === key;
+        return `<button type="button" class="cloze-word${selected ? ' selected' : ''}${used ? ' used' : ''}" data-cloze-word="${escapeHtml(word)}" ${used ? 'disabled aria-disabled="true"' : ''}>${escapeHtml(word)}</button>`;
+      }).join('')}</div>
+    </div>` : '';
+  $('#clozeExercise').innerHTML = `
+    <div class="cloze-toolbar">
+      <button type="button" class="cloze-mode${clozeMode === 'bank' ? ' active' : ''}" data-cloze-mode="bank">▦ Word bank</button>
+      <button type="button" class="cloze-mode${clozeMode === 'typing' ? ' active' : ''}" data-cloze-mode="typing">⌨ Typing</button>
+      <span class="cloze-hint">${clozeGaps.length} blanks · ${clozeMode === 'bank' ? 'Select a word, then select a blank.' : 'Type the missing collocations.'}</span>
+    </div>
+    <div class="cloze-passage">${paragraphs.map((paragraph,index) => `<p>${paragraph}</p>${viOn ? `<div class="cloze-translation">${escapeHtml(translations[index])}</div>` : ''}`).join('')}</div>
+    ${wordBank}
+    <div class="cloze-actions">
+      <button type="button" class="check-btn" id="checkCloze">Check answers</button>
+      <button type="button" class="cloze-reset" id="resetCloze">↻ Reset</button>
+    </div>
+    <div class="cloze-score" id="clozeScore">${clozeChecked ? getClozeScoreText() : ''}</div>`;
+}
+function getClozeScoreText(){
+  const correct = clozeGaps.filter((gap,index) => normalise(clozeAnswers[index] || '') === normalise(gap.answer)).length;
+  return `Your score: ${correct} / ${clozeGaps.length}`;
+}
+function fillClozeGap(index, word){
+  if(index < 0 || index >= clozeGaps.length || !word) return;
+  clozeAnswers[index] = word;
+  clozeSelectedWord = '';
+  clozeActiveGap = null;
+  clozeChecked = false;
+  renderCloze();
+}
+function checkCloze(){
+  clozeChecked = true;
+  renderCloze();
+}
+function resetCloze(){
+  clozeAnswers = {};
+  clozeChecked = false;
+  clozeSelectedWord = '';
+  clozeActiveGap = null;
+  renderCloze();
+}
+
+function renderReview(){
+  cardIndex = 0;
+  cardFlipped = false;
+  showReviewCard();
+}
+function showReviewCard(){
+  const items = DATA[current].collocations;
+  const item = items[cardIndex];
+  $('#reviewContent').innerHTML = `
+    <div class="review-layout">
+      <div class="flash-meta">CARD ${cardIndex + 1} / ${items.length} · ${known.has(current + '-' + cardIndex) ? '✓ KNOWN' : 'TO REVIEW'}</div>
+      <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Flip review card">
+        <div class="prompt-label">${cardFlipped ? 'MEANING & EXAMPLE' : 'COLLOCATION'}</div>
+        <div class="term">${cardFlipped ? escapeHtml(item[1]) : escapeHtml(item[0])}</div>
+        ${cardFlipped ? `<div class="example">${escapeHtml(item[2])}</div><div class="meaning">${escapeHtml(item[3])}</div>` : `<div class="meaning">Select “Flip card” to reveal the meaning.</div>`}
+      </div>
+      <div class="flash-controls">
+        <button class="small-btn" id="prevCard">← Previous</button>
+        <button class="study-btn" id="flipCard">${cardFlipped ? 'Show term' : 'Flip card'}</button>
+        <button class="small-btn" id="nextCard">Next →</button>
+      </div>
+      <div class="flash-controls">
+        <button class="known-btn" id="knownCard">✓ I know this</button>
+        <button class="study-btn" id="studyCard">Study again</button>
+      </div>
+    </div>`;
+}
+function setTab(tab){
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+  const panelId = tab === 'Review Cards' ? 'panelReviewCards' : (tab === 'Collocation Cloze' ? 'panelCloze' : 'panel' + tab);
+  $('#' + panelId)?.classList.add('active');
+}
+function formatTime(seconds){
+  if(!Number.isFinite(seconds)) return '0:00';
+  const minutes = Math.floor(seconds / 60);
+  const remainder = Math.floor(seconds % 60);
+  return `${minutes}:${String(remainder).padStart(2,'0')}`;
+}
+function updateAudio(){
+  const duration = audio.duration || 0;
+  const time = audio.currentTime || 0;
+  $('#timeLabel').textContent = `${formatTime(time)} / ${formatTime(duration)}`;
+  $('#seek').value = duration ? Math.round(time / duration * 1000) : 0;
+  $('#playBtn').textContent = audio.paused ? '▶' : 'Ⅱ';
+  if(readAlong && duration){
+    const totalWords = DATA[current].paras.reduce((sum, paragraph) => sum + paragraph.en.split(/\s+/).length, 0);
+    const passedWords = time / duration * totalWords;
+    let accumulated = 0, activeIndex = 0;
+    for(let index = 0; index < DATA[current].paras.length; index++){
+      accumulated += DATA[current].paras[index].en.split(/\s+/).length;
+      if(passedWords <= accumulated){activeIndex = index;break;}
+    }
+    document.querySelectorAll('[data-para]').forEach((paragraph, index) => paragraph.classList.toggle('active-para', index === activeIndex));
+  }else{
+    document.querySelectorAll('[data-para]').forEach(paragraph => paragraph.classList.remove('active-para'));
+  }
+}
+function openCollocation(term){
+  const item = DATA[current].collocations.find(entry => entry[0].toLowerCase() === term.toLowerCase());
+  if(!item) return;
+  activeCollocation = item;
+  $('#modalTerm').textContent = item[0];
+  $('#modalMeaning').textContent = item[1];
+  $('#modalExample').textContent = item[2];
+  $('#modalTranslation').textContent = item[3];
+  $('#collocationModal').hidden = false;
+}
+function closeModal(){
+  $('#collocationModal').hidden = true;
+  activeCollocation = null;
+}
+function normalise(text){
+  return text.toLowerCase().trim().replace(/[.!?,;:]/g,'').replace(/\s+/g,' ');
+}
+function changeReading(index){
+  if(index < 0 || index >= DATA.length || index === current) return;
+  current = index;
+  renderSidebar();
+  renderReading();
+  setTab('Home');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$('#sidebar').addEventListener('click', event => {
+  const button = event.target.closest('[data-reading]');
+  if(button) changeReading(Number(button.dataset.reading));
+});
+document.querySelectorAll('.tab').forEach(button => button.addEventListener('click', () => setTab(button.dataset.tab)));
+$('#articleBody').addEventListener('click', event => {
+  const button = event.target.closest('[data-term]');
+  if(button) openCollocation(button.dataset.term);
+});
+$('#collocationBank').addEventListener('click', event => {
+  const button = event.target.closest('[data-term]');
+  if(button) openCollocation(button.dataset.term);
+});
+$('#playBtn').addEventListener('click', () => {
+  if(audio.paused) audio.play().catch(() => {});
+  else audio.pause();
+});
+$('#stopBtn').addEventListener('click', () => {
+  audio.pause();
+  audio.currentTime = 0;
+  updateAudio();
+});
+$('#seek').addEventListener('input', () => {
+  if(audio.duration) audio.currentTime = Number($('#seek').value) / 1000 * audio.duration;
+});
+$('#speed').addEventListener('change', () => audio.playbackRate = Number($('#speed').value));
+['timeupdate','loadedmetadata','play','pause','ended'].forEach(eventName => audio.addEventListener(eventName, updateAudio));
+$('#readAlong').addEventListener('click', () => {
+  readAlong = !readAlong;
+  $('#readAlong').textContent = '▶ Chạy chữ · ' + (readAlong ? 'ON' : 'OFF');
+  $('#readAlong').classList.toggle('on', readAlong);
+  updateAudio();
+});
+$('#highlightToggle').addEventListener('click', () => {
+  highlightsOn = !highlightsOn;
+  $('#highlightToggle').classList.toggle('on', highlightsOn);
+  $('#articleBody').classList.toggle('hide-highlights', !highlightsOn);
+});
+$('#viToggle').addEventListener('click', () => {
+  viOn = !viOn;
+  $('#viToggle').textContent = 'VI · ' + (viOn ? 'ON' : 'OFF');
+  $('#viToggle').classList.toggle('on', viOn);
+  renderArticleBody();
+  renderCloze();
+});
+$('#modalClose').addEventListener('click', closeModal);
+$('#collocationModal').addEventListener('click', event => {
+  if(event.target.id === 'collocationModal') closeModal();
+});
+document.addEventListener('keydown', event => {
+  if(event.key === 'Escape') closeModal();
+});
+$('#modalKnow').addEventListener('click', () => {
+  if(activeCollocation){
+    const index = DATA[current].collocations.indexOf(activeCollocation);
+    known.add(current + '-' + index);
+  }
+  closeModal();
+});
+$('#modalStudy').addEventListener('click', closeModal);
+$('#sentenceList').addEventListener('click', event => {
+  const button = event.target.closest('[data-sentence-vi]');
+  if(!button) return;
+  const translation = $('#sentenceVi' + button.dataset.sentenceVi);
+  translation.classList.toggle('show');
+  button.textContent = translation.classList.contains('show') ? 'Hide Vietnamese' : 'Show Vietnamese';
+});
+$('#speakContent').addEventListener('click', async event => {
+  if(event.target.id === 'showModel'){
+    $('#modelAnswer').classList.toggle('show');
+    event.target.textContent = $('#modelAnswer').classList.contains('show') ? 'Hide model answer' : 'Show model answer';
+  }
+  if(event.target.id === 'recordBtn'){
+    const button = event.target;
+    if(!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia){
+      $('#recordStatus').textContent = 'Recording is not supported in this browser.';
+      return;
+    }
+    if(button.dataset.recording === 'yes'){
+      window.recorder?.stop();
+      button.dataset.recording = 'no';
+      button.textContent = '● Start recording';
+      button.classList.remove('recording');
+      return;
+    }
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      const chunks = [];
+      const recorder = new MediaRecorder(stream);
+      window.recorder = recorder;
+      recorder.ondataavailable = event => chunks.push(event.data);
+      recorder.onstop = () => {
+        const blob = new Blob(chunks,{type:recorder.mimeType || 'audio/webm'});
+        const url = URL.createObjectURL(blob);
+        $('#recordPlayback').innerHTML = `<audio controls src="${url}" style="width:100%;margin-top:10px"></audio>`;
+        stream.getTracks().forEach(track => track.stop());
+        $('#recordStatus').textContent = 'Recording ready. Listen and try again.';
+      };
+      recorder.start();
+      button.dataset.recording = 'yes';
+      button.textContent = '■ Stop recording';
+      button.classList.add('recording');
+      $('#recordStatus').textContent = 'Recording…';
+    }catch(error){
+      $('#recordStatus').textContent = 'Microphone permission was not granted.';
+    }
+  }
+});
+$('#drillContent').addEventListener('click', event => {
+  if(event.target.id !== 'checkDrill') return;
+  const items = DATA[current].collocations;
+  let score = 0;
+  items.forEach((item,index) => {
+    const correct = normalise($('#drill' + index).value) === normalise(item[0]);
+    const feedback = $('#feedback' + index);
+    feedback.className = 'drill-feedback ' + (correct ? 'correct' : 'wrong');
+    feedback.textContent = correct ? 'Correct ✓' : `Answer: ${item[0]} · ${item[1]}`;
+    if(correct) score++;
+  });
+  $('#drillScore').textContent = `Your score: ${score} / ${items.length}`;
+});
+
+$('#clozeExercise').addEventListener('click', event => {
+  const modeButton = event.target.closest('[data-cloze-mode]');
+  if(modeButton){
+    clozeMode = modeButton.dataset.clozeMode;
+    clozeSelectedWord = '';
+    clozeActiveGap = null;
+    renderCloze();
+    return;
+  }
+  const wordButton = event.target.closest('[data-cloze-word]');
+  if(wordButton){
+    if(wordButton.disabled || wordButton.classList.contains('used')) return;
+    const word = wordButton.dataset.clozeWord;
+    if(clozeActiveGap !== null){
+      fillClozeGap(clozeActiveGap, word);
+    }else{
+      clozeSelectedWord = word;
+      renderCloze();
+    }
+    return;
+  }
+  const gapButton = event.target.closest('[data-cloze-gap]');
+  if(gapButton){
+    const index = Number(gapButton.dataset.clozeGap);
+    if(clozeSelectedWord){
+      fillClozeGap(index, clozeSelectedWord);
+    }else{
+      clozeActiveGap = index;
+      renderCloze();
+    }
+    return;
+  }
+  if(event.target.id === 'checkCloze') checkCloze();
+  if(event.target.id === 'resetCloze') resetCloze();
+});
+$('#clozeExercise').addEventListener('input', event => {
+  const input = event.target.closest('[data-cloze-input]');
+  if(!input) return;
+  clozeAnswers[Number(input.dataset.clozeInput)] = input.value;
+  clozeChecked = false;
+  const score = $('#clozeScore');
+  if(score) score.textContent = '';
+});
+
+$('#reviewContent').addEventListener('click', event => {
+  if(event.target.id === 'flipCard' || event.target.closest('#flashcard')){
+    cardFlipped = !cardFlipped;
+    showReviewCard();
+  }
+  if(event.target.id === 'prevCard'){
+    cardIndex = (cardIndex + 9) % 10;
+    cardFlipped = false;
+    showReviewCard();
+  }
+  if(event.target.id === 'nextCard'){
+    cardIndex = (cardIndex + 1) % 10;
+    cardFlipped = false;
+    showReviewCard();
+  }
+  if(event.target.id === 'knownCard'){
+    known.add(current + '-' + cardIndex);
+    cardIndex = (cardIndex + 1) % 10;
+    cardFlipped = false;
+    showReviewCard();
+  }
+  if(event.target.id === 'studyCard'){
+    known.delete(current + '-' + cardIndex);
+    cardFlipped = false;
+    showReviewCard();
+  }
+});
+$('#prevStory').addEventListener('click', () => changeReading(current - 1));
+$('#nextStory').addEventListener('click', () => changeReading(current + 1));
+
+renderSidebar();
+renderReading();
+</script>
+</body>
+</html>
